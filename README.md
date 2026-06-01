@@ -119,4 +119,14 @@ The browser UI cannot directly access the full filesystem. It can only call the 
 
 ## Notes On GitHub Releases
 
-The packaged `.exe` is large because Electron bundles Chromium. Keep `dist/` out of normal Git commits. If you want to distribute the app, build locally and attach the packaged output to a GitHub Release instead of committing it to the repository.
+The packaged `.exe` is large because Electron bundles Chromium. Keep `dist/` and generated `.zip` files out of normal Git commits.
+
+To distribute the app:
+
+1. Run `npm.cmd run pack`.
+2. Zip the full `dist/BangladeshOpsCalendar-win32-x64/` folder.
+3. Attach that zip to a GitHub Release.
+
+Do not zip only `BangladeshOpsCalendar.exe`; the app needs the supporting files in the same folder.
+
+GitHub repositories have a normal per-file limit of 100 MB. The generated `.exe` is larger than that, and the zipped app folder may also exceed that limit. GitHub Releases are the right place for distributable binaries.
