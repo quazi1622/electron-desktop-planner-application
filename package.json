@@ -1,0 +1,14 @@
+{
+  "name": "bangladesh-ops-calendar",
+  "version": "1.0.0",
+  "description": "Local Bangladesh operations calendar with JSON-backed card notes.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-packager . BangladeshOpsCalendar --platform=win32 --arch=x64 --out=dist --overwrite --ignore=\"^/dist($|/)\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.0.0",
+    "electron": "^31.7.7"
+  }
+}

@@ -1,0 +1,777 @@
+
+<style>
+:root {
+  --todoist-red: #dc4c3e;
+  --todoist-red-dark: #b8392e;
+  --todoist-red-soft: #fff1ef;
+  --todoist-ink: #202020;
+  --todoist-muted: #6f6b66;
+  --todoist-faint: #9d9790;
+  --todoist-line: #ece7e2;
+  --todoist-line-strong: #ded7d0;
+  --todoist-bg: #faf8f6;
+  --todoist-panel: #ffffff;
+  --todoist-green: #2f7d32;
+  --todoist-green-soft: #eef8ed;
+  --todoist-shadow: 0 24px 70px rgba(31, 23, 17, 0.10);
+  --todoist-shadow-sm: 0 10px 30px rgba(31, 23, 17, 0.07);
+  --todoist-radius: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(220, 76, 62, 0.10), transparent 30rem),
+    linear-gradient(180deg, #fffdfb 0%, var(--todoist-bg) 100%);
+  color: var(--todoist-ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+input,
+textarea { font: inherit; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cal-wrap {
+  width: min(1120px, calc(100% - 32px));
+  margin: 32px auto;
+  padding: 26px;
+  border: 1px solid rgba(222, 215, 208, 0.85);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--todoist-shadow);
+  backdrop-filter: blur(14px);
+}
+
+.cal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--todoist-line);
+}
+
+.cal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--todoist-ink);
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.cal-title::before {
+  content: "";
+  width: 12px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--todoist-red);
+  box-shadow: 0 8px 18px rgba(220, 76, 62, 0.24);
+}
+
+.cal-subtitle {
+  margin-top: 7px;
+  color: var(--todoist-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.nav-arrows {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--todoist-line);
+  border-radius: var(--todoist-radius);
+  background: var(--todoist-panel);
+  color: var(--todoist-muted);
+  cursor: pointer;
+  font-size: 18px;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nav-arrow:hover {
+  border-color: #f0b4ad;
+  background: var(--todoist-red-soft);
+  color: var(--todoist-red);
+  box-shadow: var(--todoist-shadow-sm);
+  transform: translateY(-1px);
+}
+
+.month-nav {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.month-btn {
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: var(--todoist-radius);
+  background: transparent;
+  color: var(--todoist-muted);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.month-btn:hover {
+  border-color: var(--todoist-line);
+  background: #f7f3ef;
+  color: var(--todoist-ink);
+}
+
+.month-btn.active {
+  border-color: rgba(220, 76, 62, 0.18);
+  background: var(--todoist-red);
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(220, 76, 62, 0.22);
+}
+
+.ics-zone {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px dashed #e3b9b2;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff8f7 0%, #fffdfc 100%);
+}
+
+.ics-zone label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--todoist-muted);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ics-zone i {
+  color: var(--todoist-red) !important;
+}
+
+.ics-zone input[type=file] {
+  max-width: 100%;
+  color: var(--todoist-muted);
+  font-size: 13px;
+}
+
+.ics-zone input[type=file]::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--todoist-red);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ics-status {
+  min-height: 18px;
+  margin-top: 8px;
+  color: var(--todoist-green);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--todoist-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--todoist-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px !important;
+}
+
+#calContainer {
+  margin-top: 22px !important;
+  padding: 18px;
+  border: 1px solid var(--todoist-line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #fffdfb 100%);
+}
+
+.cal-month-label {
+  margin-bottom: 14px;
+  color: var(--todoist-ink);
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.cal-grid-header {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 7px;
+}
+
+.cal-day-label {
+  padding: 7px 0;
+  color: var(--todoist-faint);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.cal-cell {
+  position: relative;
+  min-height: 92px;
+  padding: 10px;
+  border: 1px solid var(--todoist-line);
+  border-radius: var(--todoist-radius);
+  background: var(--todoist-panel);
+  box-shadow: 0 1px 0 rgba(31, 23, 17, 0.03);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.cal-cell:not(.empty):hover {
+  border-color: #f0b4ad;
+  box-shadow: var(--todoist-shadow-sm);
+  transform: translateY(-2px);
+}
+
+.cal-cell.empty {
+  border-color: transparent;
+  background: linear-gradient(135deg, rgba(247, 243, 239, 0.70), rgba(255, 255, 255, 0.20));
+  box-shadow: none;
+}
+
+.cal-cell .cell-date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  color: var(--todoist-ink);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cal-cell .cell-dow {
+  margin-top: 5px;
+  color: var(--todoist-faint);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cal-cell .cell-holiday-label {
+  display: inline-flex;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: rgba(47, 125, 50, 0.10);
+  color: var(--todoist-green);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.cal-cell.has-cards {
+  border-color: rgba(220, 76, 62, 0.28);
+}
+
+.day-card-stack {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.day-card-chip {
+  display: block;
+  max-width: 100%;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--todoist-red-soft);
+  color: var(--todoist-red-dark);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.cell-add-card {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--todoist-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--todoist-red);
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cal-cell:not(.empty):hover .cell-add-card,
+.cal-cell.selected .cell-add-card {
+  opacity: 1;
+}
+
+.cell-add-card:hover {
+  box-shadow: var(--todoist-shadow-sm);
+  transform: translateY(-1px);
+}
+
+.cal-cell.selected {
+  border-color: var(--todoist-red);
+  box-shadow: 0 0 0 3px rgba(220, 76, 62, 0.13);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 18px;
+  align-items: start;
+  margin-top: 22px;
+}
+
+#calContainer {
+  margin-top: 0 !important;
+}
+
+.card-panel {
+  position: sticky;
+  top: 18px;
+  padding: 18px;
+  border: 1px solid var(--todoist-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--todoist-shadow-sm);
+}
+
+.panel-kicker {
+  color: var(--todoist-red);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.panel-title {
+  margin-top: 5px;
+  color: var(--todoist-ink);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.panel-subtitle,
+.storage-line {
+  margin-top: 6px;
+  color: var(--todoist-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.card-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.card-form textarea {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  padding: 11px 12px;
+  border: 1px solid var(--todoist-line-strong);
+  border-radius: var(--todoist-radius);
+  color: var(--todoist-ink);
+  background: #fffdfb;
+  line-height: 1.45;
+  outline: none;
+}
+
+.card-form textarea:focus {
+  border-color: rgba(220, 76, 62, 0.65);
+  box-shadow: 0 0 0 3px rgba(220, 76, 62, 0.10);
+}
+
+.primary-btn,
+.secondary-btn,
+.danger-btn {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: var(--todoist-radius);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.primary-btn {
+  border: 1px solid var(--todoist-red);
+  background: var(--todoist-red);
+  color: #fff;
+}
+
+.secondary-btn {
+  border: 1px solid var(--todoist-line);
+  background: #fff;
+  color: var(--todoist-muted);
+}
+
+.danger-btn {
+  border: 1px solid #f3c1ba;
+  background: #fff8f7;
+  color: var(--todoist-red-dark);
+}
+
+.primary-btn:hover,
+.secondary-btn:hover,
+.danger-btn:hover {
+  box-shadow: var(--todoist-shadow-sm);
+}
+
+.saved-cards {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.saved-card {
+  padding: 11px;
+  border: 1px solid var(--todoist-line);
+  border-radius: var(--todoist-radius);
+  background: #fffdfb;
+}
+
+.saved-card p {
+  color: var(--todoist-ink);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.saved-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.save-status {
+  min-height: 18px;
+  margin-top: 10px;
+  color: var(--todoist-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cal-cell.today {
+  border-color: rgba(220, 76, 62, 0.45);
+  background: linear-gradient(180deg, #fff7f5 0%, #ffffff 100%);
+}
+
+.cal-cell.today::after {
+  content: "Today";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--todoist-red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cal-cell.today .cell-date {
+  border-radius: 999px;
+  background: var(--todoist-red);
+  color: #fff;
+}
+
+.cal-cell.holiday {
+  border-color: rgba(47, 125, 50, 0.25);
+  background: linear-gradient(180deg, var(--todoist-green-soft) 0%, #ffffff 100%);
+}
+
+.cal-cell.holiday .cell-date,
+.cal-cell.holiday .cell-dow {
+  color: var(--todoist-green);
+}
+
+.cal-cell.sunday:not(.holiday) {
+  background: #fffafa;
+}
+
+.cal-cell.sunday .cell-date,
+.cal-cell.sunday .cell-dow {
+  color: var(--todoist-red-dark);
+}
+
+.month-section { margin-bottom: 2rem; }
+
+@media (max-width: 900px) {
+  .cal-wrap {
+    width: min(100% - 20px, 760px);
+    margin: 16px auto;
+    padding: 18px;
+  }
+
+  .month-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cal-cell {
+    min-height: 76px;
+    padding: 8px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .card-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 620px) {
+  .cal-header {
+    align-items: center;
+  }
+
+  .cal-title {
+    font-size: 22px;
+  }
+
+  .month-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #calContainer {
+    padding: 10px;
+    overflow-x: auto;
+  }
+
+  .cal-grid,
+  .cal-grid-header {
+    min-width: 560px;
+  }
+}
+</style>
+
+<h2 class="sr-only">Bangladesh Ops Calendar - July 2026 to July 2027 with JSON card storage</h2>
+
+<div class="cal-wrap">
+  <div class="cal-header">
+    <div>
+      <div class="cal-title">FY 2026 - 2027</div>
+      <div class="cal-subtitle">July 2026 to July 30, 2027</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="nav-arrow" onclick="prevMonth()" aria-label="Previous month"><i class="ti ti-chevron-left"></i></button>
+      <button class="nav-arrow" onclick="nextMonth()" aria-label="Next month"><i class="ti ti-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <div class="month-nav" id="monthNav"></div>
+
+  <div style="margin: 16px 0 6px;">
+    <div class="ics-zone">
+      <i class="ti ti-calendar-event" style="font-size:20px; color:var(--color-text-secondary);" aria-hidden="true"></i>
+      <label>
+        <span>Upload .ics file to mark holidays</span>
+        <input type="file" accept=".ics" id="icsInput" />
+      </label>
+    </div>
+    <div class="ics-status" id="icsStatus"></div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#C0DD97; border:1px solid #639922;"></div> Holiday</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--color-background-info); border:1px solid var(--color-border-info);"></div> Today</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary);"></div> Regular</div>
+  </div>
+
+  <div class="workspace">
+    <div id="calContainer"></div>
+    <aside class="card-panel" aria-label="Calendar card editor">
+      <div class="panel-kicker">Cards</div>
+      <div class="panel-title" id="selectedDateTitle">Select a date</div>
+      <div class="panel-subtitle">Add campaign notes, doctor touchpoints, reminders, or brand ideas to the selected day.</div>
+      <form class="card-form" id="cardForm">
+        <textarea id="cardText" placeholder="Write a card for this date..." disabled></textarea>
+        <button class="primary-btn" type="submit" id="saveCardBtn" disabled>Save card</button>
+      </form>
+      <div class="saved-cards" id="savedCards"></div>
+      <div class="save-status" id="saveStatus">Loading saved JSON...</div>
+      <div class="storage-line" id="storageLine"></div>
+      <button class="secondary-btn" type="button" id="showJsonBtn" style="margin-top:12px;">Show JSON file</button>
+    </aside>
+  </div>
+</div>
+
+<script type="text/plain" id="legacyCalendarScript">
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const FY_MONTHS = [
+  {y:2026,m:6},{y:2026,m:7},{y:2026,m:8},{y:2026,m:9},{y:2026,m:10},{y:2026,m:11},
+  {y:2027,m:0},{y:2027,m:1},{y:2027,m:2},{y:2027,m:3},{y:2027,m:4},{y:2027,m:5}
+];
+
+let holidays = {};
+let currentIdx = 0;
+const today = new Date();
+
+function dateKey(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function isToday(y,m,d){ return today.getFullYear()===y && today.getMonth()===m && today.getDate()===d; }
+
+function renderMonthNav(){
+  const nav = document.getElementById('monthNav');
+  nav.innerHTML = FY_MONTHS.map((mo,i)=>`
+    <button class="month-btn${i===currentIdx?' active':''}" onclick="goToMonth(${i})">${MONTHS[mo.m].slice(0,3)} ${String(mo.y).slice(2)}</button>
+  `).join('');
+}
+
+function renderCalendar(){
+  const {y,m} = FY_MONTHS[currentIdx];
+  const container = document.getElementById('calContainer');
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+
+  let html = `<div class="cal-month-label">${MONTHS[m]} ${y}</div>`;
+  html += `<div class="cal-grid-header">${DAYS.map(d=>`<div class="cal-day-label">${d}</div>`).join('')}</div>`;
+  html += `<div class="cal-grid">`;
+
+  for(let i=0;i<firstDay;i++) html += `<div class="cal-cell empty"></div>`;
+
+  for(let d=1;d<=daysInMonth;d++){
+    const dow = new Date(y,m,d).getDay();
+    const key = dateKey(y,m,d);
+    const isHol = holidays[key];
+    const isTod = isToday(y,m,d);
+    const isSun = dow===0;
+    let cls = 'cal-cell';
+    if(isHol) cls += ' holiday';
+    if(isTod) cls += ' today';
+    if(isSun) cls += ' sunday';
+    const holLabel = isHol ? `<div class="cell-holiday-label">${isHol}</div>` : '';
+    html += `<div class="${cls}">
+      <div class="cell-date">${d}</div>
+      <div class="cell-dow">${DAYS[dow]}</div>
+      ${holLabel}
+    </div>`;
+  }
+
+  const totalCells = firstDay + daysInMonth;
+  const remainder = totalCells % 7;
+  if(remainder > 0){ for(let i=0;i<7-remainder;i++) html += `<div class="cal-cell empty"></div>`; }
+
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function goToMonth(i){ currentIdx = i; renderMonthNav(); renderCalendar(); }
+function prevMonth(){ if(currentIdx>0){ currentIdx--; renderMonthNav(); renderCalendar(); } }
+function nextMonth(){ if(currentIdx<11){ currentIdx++; renderMonthNav(); renderCalendar(); } }
+
+function parseICS(text){
+  const parsed = {};
+  const events = text.split('BEGIN:VEVENT');
+  events.shift();
+  for(const ev of events){
+    const dtstart = ev.match(/DTSTART[;:][^\r\n]*/);
+    const summary = ev.match(/SUMMARY:([^\r\n]*)/);
+    if(!dtstart || !summary) continue;
+    const raw = dtstart[0].replace(/DTSTART[^:]*:/,'').replace(/\r?\n[ \t]/g,'').trim();
+    const name = summary[1].trim();
+    let key;
+    if(raw.length>=8){
+      const ys=raw.slice(0,4), ms=raw.slice(4,6), ds=raw.slice(6,8);
+      key = `${ys}-${ms}-${ds}`;
+    }
+    if(key) parsed[key] = parsed[key] ? `${parsed[key]} / ${name}` : name;
+  }
+  return parsed;
+}
+
+document.getElementById('icsInput').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    holidays = parseICS(ev.target.result);
+    const count = Object.keys(holidays).length;
+    document.getElementById('icsStatus').textContent = `✓ Loaded ${count} event${count!==1?'s':''} from ${file.name}`;
+    renderCalendar();
+  };
+  reader.readAsText(file);
+});
+
+const todayFY = FY_MONTHS.findIndex(mo=>mo.y===today.getFullYear()&&mo.m===today.getMonth());
+if(todayFY>=0) currentIdx=todayFY;
+renderMonthNav();
+renderCalendar();
+</script>
+<script src="renderer.js"></script>
